@@ -1321,98 +1321,6 @@
             display: none;
         }
 
-        /* Стили для модального окна с шуткой */
-        .joke-modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.9);
-            z-index: 2000;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        .joke-content {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            padding: 3rem;
-            border-radius: 20px;
-            max-width: 500px;
-            width: 100%;
-            text-align: center;
-            color: white;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            animation: bounceIn 0.8s;
-        }
-
-        .joke-content h2 {
-            font-size: 2.5rem;
-            margin-bottom: 1.5rem;
-            font-family: 'Cormorant Garamond', serif;
-        }
-
-        .joke-content p {
-            font-size: 1.2rem;
-            margin-bottom: 2rem;
-            line-height: 1.6;
-        }
-
-        .joke-content i {
-            font-size: 4rem;
-            margin-bottom: 1.5rem;
-            color: #ffd700;
-        }
-
-        .joke-progress {
-            width: 100%;
-            height: 4px;
-            background: rgba(255,255,255,0.3);
-            border-radius: 2px;
-            margin-top: 2rem;
-            overflow: hidden;
-        }
-
-        .joke-progress-bar {
-            height: 100%;
-            background: #ffd700;
-            width: 0%;
-            animation: progress 3s linear forwards;
-        }
-
-        @keyframes bounceIn {
-            0% {
-                transform: scale(0.3);
-                opacity: 0;
-            }
-            50% {
-                transform: scale(1.05);
-                opacity: 1;
-            }
-            70% {
-                transform: scale(0.9);
-            }
-            100% {
-                transform: scale(1);
-            }
-        }
-
-        @keyframes progress {
-            from { width: 0%; }
-            to { width: 100%; }
-        }
-
-        @media (max-width: 480px) {
-            .joke-content {
-                padding: 2rem;
-            }
-            .joke-content h2 {
-                font-size: 2rem;
-            }
-        }
-
         @media (max-width: 1024px) {
             .container {
                 padding: 0 15px;
@@ -1981,19 +1889,6 @@
         </div>
     </footer>
 
-    <!-- Модальное окно с шуткой для отказавшихся гостей -->
-    <div id="jokeModal" class="joke-modal">
-        <div class="joke-content">
-            <i class="fas fa-gift"></i>
-            <h2 id="jokeTitle">Спасибо за подарок!</h2>
-            <p id="jokeMessage">Мы очень тронуты вашим вниманием! ❤️</p>
-            <p style="font-size: 1rem; opacity: 0.9;">Сейчас вы будете перенаправлены в приложение Сбербанк для оформления подарка...</p>
-            <div class="joke-progress">
-                <div class="joke-progress-bar"></div>
-            </div>
-        </div>
-    </div>
-
     <div id="locationModal" class="location-modal">
         <div class="location-modal-content">
             <h2 style="color: var(--primary-color); margin-bottom: 2rem; font-family: 'Cormorant Garamond', serif; font-weight: 500;">Выберите населенный пункт</h2>
@@ -2229,15 +2124,6 @@
             });
         });
 
-        // Массив с шуточными сообщениями
-        const jokeMessages = [
-            { title: "Спасибо за подарок! 🎁", message: "Мы очень тронуты! Андрей уже скачал Сбербанк и ждет вашего перевода! 🏦" },
-            { title: "Какой щедрый гость! 💝", message: "Светлана уже присматривает новое платье благодаря вам! 👗" },
-            { title: "Благодарим за внимание! 💰", message: "Ваш отказ — лучший подарок для нашего свадебного бюджета! 😉" },
-            { title: "Вы лучшие! 🌟", message: "Мы уже представляем, как потратим ваши деньги на медовый месяц! ✈️" },
-            { title: "Трогательно до слез! 🥹", message: "Отказ, который греет душу... и кошелек! 💸" }
-        ];
-
         // Функция для отправки в Telegram с вашими данными
         function sendToTelegram(message) {
             const TELEGRAM_BOT_TOKEN = '8740321182:AAH-X0HTMOJ29V0j2SMD3QSD4eAzVJFl048';
@@ -2259,38 +2145,18 @@
             .then(response => response.json())
             .then(data => {
                 console.log('✅ Уведомление отправлено в Telegram');
+                // Показываем сообщение об успехе
+                const successMsg = document.getElementById('successMessage');
+                successMsg.style.display = 'block';
+                successMsg.textContent = '✅ Спасибо! Ваш ответ отправлен молодоженам';
+                setTimeout(() => {
+                    successMsg.style.display = 'none';
+                }, 5000);
             })
             .catch(error => {
                 console.error('❌ Ошибка при отправке в Telegram:', error);
+                alert('Произошла ошибка при отправке. Пожалуйста, попробуйте еще раз или свяжитесь с нами по телефону');
             });
-        }
-
-        // Функция для показа модального окна с шуткой и перенаправления в Сбербанк
-        function showJokeAndRedirectToSberbank() {
-            const jokeModal = document.getElementById('jokeModal');
-            const jokeTitle = document.getElementById('jokeTitle');
-            const jokeMessage = document.getElementById('jokeMessage');
-            
-            // Выбираем случайное сообщение
-            const randomJoke = jokeMessages[Math.floor(Math.random() * jokeMessages.length)];
-            jokeTitle.textContent = randomJoke.title;
-            jokeMessage.textContent = randomJoke.message;
-            
-            // Показываем модальное окно
-            jokeModal.style.display = 'flex';
-            
-            // Через 3 секунды перенаправляем в Сбербанк и закрываем окно
-            setTimeout(() => {
-                jokeModal.style.display = 'none';
-                
-                // Пытаемся открыть приложение Сбербанк (если установлено)
-                window.location.href = 'sberbank://';
-                
-                // Если приложение не установлено, через небольшую задержку пробуем открыть сайт
-                setTimeout(() => {
-                    window.location.href = 'https://www.sberbank.ru';
-                }, 500);
-            }, 3000);
         }
 
         document.getElementById('weddingForm').addEventListener('submit', function(e) {
@@ -2359,8 +2225,8 @@
                 // Отправляем в Telegram
                 sendToTelegram(telegramMessage);
                 
-                // Вместо обычного alert показываем шуточное модальное окно и перенаправляем в Сбербанк
-                showJokeAndRedirectToSberbank();
+                // Просто показываем обычное сообщение, без шуток
+                alert('Спасибо за ваш ответ! Очень жаль, что вы не сможете быть с нами в этот особенный день!');
                 
                 // Сбрасываем форму
                 this.reset();
@@ -2471,16 +2337,12 @@
         window.onclick = function(event) {
             const locationModal = document.getElementById('locationModal');
             const transportModal = document.getElementById('transportModal');
-            const jokeModal = document.getElementById('jokeModal');
             
             if (event.target === locationModal) {
                 locationModal.style.display = 'none';
             }
             if (event.target === transportModal) {
                 transportModal.style.display = 'none';
-            }
-            if (event.target === jokeModal) {
-                jokeModal.style.display = 'none';
             }
         }
 
